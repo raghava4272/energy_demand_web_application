@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #0f172a;
+    color: #1e293b;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 3px;
+  }
+}
+
+/* Mapbox overrides */
+.mapboxgl-ctrl-logo {
+  opacity: 0.6;
+}
+
+.mapboxgl-ctrl-attrib {
+  font-size: 10px;
+}
+
+/* Custom marker */
+.custom-marker {
+  animation: markerDrop 0.4s ease-out;
+}
+
+@keyframes markerDrop {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Geocoder styles */
+.mapboxgl-ctrl-geocoder {
+  min-width: 280px;
+  max-width: 360px;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  font-family: 'Inter', sans-serif;
+}
+
+.mapboxgl-ctrl-geocoder input {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+}
+
+/* Panel slide animation */
+.results-panel-enter {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.results-panel-enter-active {
+  transform: translateX(0);
+  opacity: 1;
+  transition: transform 0.4s ease-out, opacity 0.3s ease-out;
+}
+
+/* Card entrance animation */
+.card-animate {
+  animation: cardEnter 0.4s ease-out both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pulsing predict button */
+.predict-pulse {
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+}
+
+/* Number count up */
+.count-up {
+  animation: countUp 0.8s ease-out;
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Loading progress */
+.progress-bar {
+  transition: width 1s ease-in-out;
+}
+
+/* Bottom sheet mobile */
+@media (max-width: 768px) {
+  .bottom-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 80vh;
+    overflow-y: auto;
+    z-index: 100;
+    background: white;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.2);
+    transform: translateY(calc(100% - 80px));
+    transition: transform 0.3s ease-out;
+  }
+
+  .bottom-sheet.expanded {
+    transform: translateY(0);
+  }
+}
