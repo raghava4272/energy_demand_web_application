@@ -2,8 +2,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import axios from 'axios'
 import { format, parseISO } from 'date-fns'
 import { fetchMonthlyWeather } from '../utils/monthlyWeather'
+import { fetchSolarWeather } from '../utils/solarWeather'
 import DailyBarChart from './DailyBarChart'
 import HourlyLineChart from './HourlyLineChart'
+import { calculateSolarDay, calculateNetGrid } from '../utils/solarCalc'
 
 const API = 'http://localhost:8000'
 
@@ -207,19 +209,86 @@ export default function NextMonthForecast({
         tariff_per_kwh: tariffNum,
       }
 
-      // Step 2: Send to model
+      // Step 2: Send to model & fetch solar data in parallel
       setLoadingStep(2)
       console.debug('[NextMonthForecast] Sending payload:', { ...payload, hourly_air_temperature: `[${payload.hourly_air_temperature.length} values]` })
-      const resp = await axios.post(`${API}/api/forecast/monthly`, payload, { timeout: 120000 })
+
+      const [resp, solarData] = await Promise.all([
+        axios.post(`${API}/api/forecast/monthly`, payload, { timeout: 120000 }),
+        fetchSolarWeather(selectedLocation.lat, selectedLocation.lng).catch(() => null),
+      ])
+
       console.debug('[NextMonthForecast] Got response:', resp.data)
 
-      // Step 3: Calculate pricing (brief pause for visual feedback)
+      // Step 3: Calculate solar for each day
       setLoadingStep(3)
+      let solarResult = null
+
+      if (solarData) {
+        try {
+          // Extend solar data to 30 days (same as weather)
+          function extendSolarArray(arr, target) {
+            const out = [...arr]
+            while (out.length < target) {
+              const needed = target - out.length
+              out.push(...arr.slice(0, Math.min(needed, arr.length)))
+            }
+            return out.slice(0, target)
+          }
+
+          const daily_ghi = extendSolarArray([solarData.ghi_kwh_per_m2], 30)
+          const daily_temp = extendSolarArray([solarData.air_temperature], 30)
+          const daily_wind = extendSolarArray([solarData.wind_speed], 30)
+
+          // Calculate daily solar generation
+          const daily_solar_kwh = []
+          let total_solar_kwh = 0
+
+          for (let day = 0; day < 30; day++) {
+            const dayData = calculateSolarDay(
+              daily_ghi[day],
+              daily_temp[day],
+              daily_wind[day],
+              sqmNum,
+              floorsNum
+            )
+            daily_solar_kwh.push(dayData.solar_kwh)
+            total_solar_kwh += dayData.solar_kwh
+          }
+
+          // Calculate net grid and costs for each day
+          const daily_net_grid = resp.data.daily_kwh.map((demand, i) =>
+            Math.max(demand - daily_solar_kwh[i], 0)
+          )
+          const daily_solar_cost = daily_solar_kwh.map(kwh => kwh * tariffNum)
+          const daily_net_grid_cost = daily_net_grid.map(kwh => kwh * tariffNum)
+
+          const total_demand = resp.data.total_monthly_kwh
+          const total_net_grid = daily_net_grid.reduce((a, b) => a + b, 0)
+          const total_solar_savings = total_solar_kwh * tariffNum
+          const total_net_cost = total_net_grid * tariffNum
+
+          solarResult = {
+            daily_solar_kwh,
+            daily_net_grid,
+            daily_solar_cost,
+            daily_net_grid_cost,
+            total_solar_kwh: parseFloat(total_solar_kwh.toFixed(1)),
+            total_net_grid: parseFloat(total_net_grid.toFixed(1)),
+            total_solar_savings: parseFloat(total_solar_savings.toFixed(2)),
+            total_net_cost: parseFloat(total_net_cost.toFixed(2)),
+            solar_coverage_pct: total_demand > 0 ? parseFloat(((total_solar_kwh / total_demand) * 100).toFixed(1)) : 0,
+          }
+        } catch (e) {
+          console.error('[NextMonthForecast] Solar calc failed:', e)
+        }
+      }
+
       await new Promise(resolve => setTimeout(resolve, 300))
 
       setResult(resp.data)
       setLoadingStep(0)
-      if (onResult) onResult({ type: 'month', data: resp.data })
+      if (onResult) onResult({ type: 'month', data: resp.data, solar: solarResult })
     } catch (err) {
       let errorMsg = 'Monthly forecast failed. Check your inputs.'
       try {

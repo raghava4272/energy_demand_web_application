@@ -5,6 +5,8 @@ import LagReadings from '../components/LagReadings'
 import ForecastResult from '../components/ForecastResult'
 import NextMonthForecast from '../components/NextMonthForecast'
 import { fetchCurrentWeather } from '../utils/weatherLive'
+import { fetchSolarWeather } from '../utils/solarWeather'
+import { calculateSolarHour, calculateNetGrid } from '../utils/solarCalc'
 
 const API = 'http://localhost:8000'
 
@@ -149,6 +151,9 @@ export default function LiveForecastPage({ selectedLocation, initialBuilding, on
     setForecastError(null)
     try {
       const w = activeWeather
+      const tariffNum = parseFloat(tariff) || 0.12
+
+      // Forecast demand
       const payload = {
         sqm: sqmNum,
         numberoffloors: floorsNum,
@@ -166,11 +171,50 @@ export default function LiveForecastPage({ selectedLocation, initialBuilding, on
         cons_lag1: lag1Num,
         cons_lag24: lag24Num,
         cons_lag168: lag168Num,
-        tariff_per_kwh: parseFloat(tariff) || 0.12,
+        tariff_per_kwh: tariffNum,
       }
-      const resp = await axios.post(`${API}/api/forecast/live`, payload, { timeout: 30000 })
-      setResult(resp.data)
-      if (onResult) onResult({ type: 'hour', data: resp.data })
+
+      // Fetch forecast + solar data in parallel
+      const [forecastResp, solarData] = await Promise.all([
+        axios.post(`${API}/api/forecast/live`, payload, { timeout: 30000 }),
+        fetchSolarWeather(selectedLocation.lat, selectedLocation.lng).catch(() => null),
+      ])
+
+      const forecastResult = forecastResp.data
+      let solarResult = null
+
+      // Calculate solar if we have irradiance data
+      if (solarData) {
+        try {
+          const solarCalc = calculateSolarHour(
+            solarData.ghi_kwh_per_m2,
+            solarData.dni_kwh_per_m2,
+            solarData.dhi_kwh_per_m2,
+            solarData.air_temperature,
+            solarData.wind_speed,
+            sqmNum,
+            floorsNum
+          )
+
+          const gridCalc = calculateNetGrid(
+            forecastResult.predicted_kwh,
+            solarCalc.solar_kwh,
+            tariffNum
+          )
+
+          solarResult = {
+            solar_kwh: solarCalc.solar_kwh,
+            efficiency_pct: solarCalc.efficiency_pct,
+            cell_temperature_c: solarCalc.cell_temperature_c,
+            ...gridCalc,
+          }
+        } catch (e) {
+          console.error('[LiveForecast] Solar calc failed:', e)
+        }
+      }
+
+      setResult(forecastResult)
+      if (onResult) onResult({ type: 'hour', data: forecastResult, solar: solarResult })
     } catch (err) {
       const detail = err.response?.data?.detail
       setForecastError(detail || 'Forecast failed. Please check your inputs and try again.')

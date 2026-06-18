@@ -264,6 +264,35 @@ export default function App() {
                       Forecasted for: {new Date(forecastResult.data.timestamp_forecasted).toLocaleString()}
                     </div>
                   )}
+
+                  {/* Solar Results for Next Hour */}
+                  {forecastResult.solar && (
+                    <div className="border-t border-slate-200 pt-3 mt-3">
+                      <p className="text-xs font-semibold text-slate-700 mb-2">☀️ Solar Generation (Automatic)</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
+                          <p className="text-xs text-yellow-600 font-semibold mb-1">Generation</p>
+                          <p className="text-lg font-bold text-yellow-900">{forecastResult.solar.solar_kwh?.toFixed(1) || 0}</p>
+                          <p className="text-[10px] text-yellow-500">kWh</p>
+                        </div>
+                        <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                          <p className="text-xs text-green-600 font-semibold mb-1">Savings</p>
+                          <p className="text-lg font-bold text-green-900">${forecastResult.solar.solar_savings?.toFixed(2) || 0}</p>
+                          <p className="text-[10px] text-green-500">saved</p>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                          <p className="text-xs text-slate-600 font-semibold mb-1">Net Grid</p>
+                          <p className="text-lg font-bold text-slate-800">{forecastResult.solar.net_grid_kwh?.toFixed(1) || 0}</p>
+                          <p className="text-[10px] text-slate-500">kWh needed</p>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                          <p className="text-xs text-slate-600 font-semibold mb-1">Net Cost</p>
+                          <p className="text-lg font-bold text-slate-800">${forecastResult.solar.net_grid_cost?.toFixed(2) || 0}</p>
+                          <p className="text-[10px] text-slate-500">to pay</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -308,6 +337,40 @@ export default function App() {
                         daily_cost={forecastResult.data.daily_cost}
                       />
                       <p className="text-[10px] text-slate-500 mt-1">Hover over bars to see daily values</p>
+                    </div>
+                  )}
+
+                  {/* Solar Results for Next Month */}
+                  {forecastResult.solar && (
+                    <div className="border-t border-slate-200 pt-3 mt-3">
+                      <p className="text-xs font-semibold text-slate-700 mb-2">☀️ Solar Impact (Automatic)</p>
+                      <div className="grid grid-cols-2 gap-2 mb-3">
+                        <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
+                          <p className="text-xs text-yellow-600 font-semibold mb-1">Total Generation</p>
+                          <p className="text-lg font-bold text-yellow-900">{forecastResult.solar.total_solar_kwh?.toLocaleString(undefined, {maximumFractionDigits: 0}) || 0}</p>
+                          <p className="text-[10px] text-yellow-500">kWh/month</p>
+                        </div>
+                        <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                          <p className="text-xs text-green-600 font-semibold mb-1">Cost Savings</p>
+                          <p className="text-lg font-bold text-green-900">${forecastResult.solar.total_solar_savings?.toFixed(2) || 0}</p>
+                          <p className="text-[10px] text-green-500">saved/month</p>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                          <p className="text-xs text-slate-600 font-semibold mb-1">Net Grid Needed</p>
+                          <p className="text-lg font-bold text-slate-800">{forecastResult.solar.total_net_grid?.toLocaleString(undefined, {maximumFractionDigits: 0}) || 0}</p>
+                          <p className="text-[10px] text-slate-500">kWh/month</p>
+                        </div>
+                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                          <p className="text-xs text-slate-600 font-semibold mb-1">Net Cost</p>
+                          <p className="text-lg font-bold text-slate-800">${forecastResult.solar.total_net_cost?.toFixed(2) || 0}</p>
+                          <p className="text-[10px] text-slate-500">to pay/month</p>
+                        </div>
+                      </div>
+                      <div className="bg-blue-50 rounded-lg p-2.5 border border-blue-200 text-center">
+                        <p className="text-xs text-blue-700 font-semibold">
+                          ☀️ {forecastResult.solar.solar_coverage_pct?.toFixed(1) || 0}% of your demand met by solar
+                        </p>
+                      </div>
                     </div>
                   )}
 
