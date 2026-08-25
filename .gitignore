@@ -1,0 +1,36 @@
+# Operating-system and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+backend/venv/
+backend/.venv/
+
+# JavaScript
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime output
+*.log
+snap-status.txt
+snap2-status.txt
+
+# Local datasets and generated model output
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+

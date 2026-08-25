@@ -1,0 +1,35 @@
+name: Backend tests
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "models/**"
+      - "scripts/verify_models.py"
+      - ".github/workflows/backend-tests.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "models/**"
+      - "scripts/verify_models.py"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ENABLE_PATCHTST: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r backend/requirements-dev.txt
+      - run: python scripts/verify_models.py
+      - run: pytest
+        working-directory: backend
+      - name: Verify opt-in PatchTST builder and checkpoint
+        run: pytest tests/unit/test_patchtst_golden.py tests/unit/test_patchtst_sequence_builder.py tests/integration/test_live_forecast_api.py
+        working-directory: backend
+        env:
+          ENABLE_PATCHTST: "1"

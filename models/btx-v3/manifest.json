@@ -1,0 +1,244 @@
+{
+  "schema_version": 3,
+  "package": {
+    "name": "btx-v3",
+    "version": "btx-v3",
+    "runtime_status": "fusion_ready",
+    "target": "log1p_kwh_per_sqm",
+    "source": "BTX production recovery package, 2026-08-25"
+  },
+  "xgboost": {
+    "feature_count": 36,
+    "feature_order": [
+      "airTemperature",
+      "cloudCoverage",
+      "dewTemperature",
+      "precipDepth1HR",
+      "seaLvlPressure",
+      "windDirection",
+      "windSpeed",
+      "sqm",
+      "numberoffloors",
+      "yearbuilt",
+      "steam",
+      "chilledwater",
+      "log_sqm",
+      "building_age",
+      "sqm_per_floor",
+      "hour",
+      "dayofweek",
+      "month",
+      "is_weekend",
+      "is_business_hour",
+      "hour_sin",
+      "hour_cos",
+      "dayofweek_sin",
+      "dayofweek_cos",
+      "month_sin",
+      "month_cos",
+      "temp_diff",
+      "cooling_degree",
+      "heating_degree",
+      "is_raining",
+      "high_cloud",
+      "cons_lag1",
+      "cons_lag24",
+      "cons_lag168",
+      "primaryspaceusage",
+      "sub_primaryspaceusage"
+    ],
+    "category_encoder": {
+      "input_fields": [
+        "primaryspaceusage",
+        "sub_primaryspaceusage"
+      ],
+      "category_counts": [16, 101],
+      "unknown_value": -1,
+      "provenance": "fitted_training_encoder",
+      "training_equivalence": "verified"
+    }
+  },
+  "patchtst": {
+    "artifact_status": "validated",
+    "activation_status": "ready",
+    "activation_blockers": [],
+    "input": {
+      "minimum_meter_history_hours": 336,
+      "lookback_hours": 168,
+      "scaled_input_count": 27,
+      "scaled_input_order": [
+        "airTemperature",
+        "cloudCoverage",
+        "dewTemperature",
+        "precipDepth1HR",
+        "seaLvlPressure",
+        "windDirection",
+        "windSpeed",
+        "sqm",
+        "numberoffloors",
+        "yearbuilt",
+        "log_sqm",
+        "building_age",
+        "sqm_per_floor",
+        "hour_sin",
+        "hour_cos",
+        "dayofweek_sin",
+        "dayofweek_cos",
+        "month_sin",
+        "month_cos",
+        "is_weekend",
+        "is_business_hour",
+        "temp_diff",
+        "cooling_degree",
+        "heating_degree",
+        "is_raining",
+        "high_cloud",
+        "electricity_consumption"
+      ],
+      "lag_source": "standardized_electricity_consumption",
+      "lag_hours": [1, 24, 168],
+      "channel_count": 30,
+      "channel_order": [
+        "airTemperature",
+        "cloudCoverage",
+        "dewTemperature",
+        "precipDepth1HR",
+        "seaLvlPressure",
+        "windDirection",
+        "windSpeed",
+        "sqm",
+        "numberoffloors",
+        "yearbuilt",
+        "log_sqm",
+        "building_age",
+        "sqm_per_floor",
+        "hour_sin",
+        "hour_cos",
+        "dayofweek_sin",
+        "dayofweek_cos",
+        "month_sin",
+        "month_cos",
+        "is_weekend",
+        "is_business_hour",
+        "temp_diff",
+        "cooling_degree",
+        "heating_degree",
+        "is_raining",
+        "high_cloud",
+        "electricity_consumption",
+        "cons_lag1",
+        "cons_lag24",
+        "cons_lag168"
+      ],
+      "patch_length": 24,
+      "stride": 12,
+      "building_token_fields": [
+        "sqm",
+        "log_sqm",
+        "yearbuilt",
+        "building_age",
+        "sqm_per_floor"
+      ],
+      "building_token_source": "same_standardized_values_as_sequence"
+    },
+    "architecture": {
+      "horizon": 1,
+      "d_model": 256,
+      "heads": 8,
+      "layers": 4,
+      "feed_forward_width": 512,
+      "patch_count": 13,
+      "tokens_including_building": 14
+    },
+    "checkpoint_tensor_shapes": {
+      "patch_embed.proj.weight": [256, 720],
+      "building_proj.0.weight": [256, 5],
+      "pos_embed": [1, 14, 256],
+      "head.1.weight": [512, 3584],
+      "head.4.weight": [128, 512],
+      "head.6.weight": [1, 128]
+    }
+  },
+  "fusion": {
+    "strategy": "size_stratified_inverse_variance",
+    "scale": "log1p_kwh_per_sqm",
+    "size_stratified": true,
+    "threshold_sqm": 19044.9,
+    "weights": {
+      "large": {
+        "xgboost": 0.1826,
+        "patchtst": 0.8174
+      },
+      "small_medium": {
+        "xgboost": 0.4941,
+        "patchtst": 0.5059
+      }
+    }
+  },
+  "artifacts": {
+    "xgboost": {
+      "path": "xgboost.json",
+      "sha256": "770f7633d72b3456d003e6062e169de738f635b2a38f453f0aaff89e94c4bbf0"
+    },
+    "patchtst": {
+      "path": "patchtst.pt",
+      "sha256": "86d5694b780f2296cd058823fa2de6eb8f406b31afce77c861ac1e61e43026e1"
+    },
+    "scaler": {
+      "path": "scaler.pkl",
+      "sha256": "d85ec8ee5e9914fbafa012f80fd25e7bc7b7c5237c64c1cd9bc14ec006f18e21"
+    },
+    "category_encoder": {
+      "path": "category_encoder.pkl",
+      "sha256": "9053dd3308752d16d86dadd7bf6b752f54b78da55b54c03e0c8e0c77f82bc47c"
+    },
+    "fusion_weights": {
+      "path": "fusion_weights.json",
+      "sha256": "b613d7a71c6b961c06856ad9992fbe3e1976e835c25dc6362f01a1612175141f"
+    },
+    "fusion_weights_source_pickle": {
+      "path": "fusion_weights.pkl",
+      "sha256": "dab47f599c8e5a2af01f1fa1eeac17ed531e5d4002323c9da0012bb0635c0bc5"
+    },
+    "patchtst_training_contract": {
+      "path": "contracts/patchtst_training.json",
+      "sha256": "b2a188c7cbe545b47f0fd2a96679272a0584c2e97e3187a4a651444969f1f1ac"
+    },
+    "runtime_inference_contract": {
+      "path": "contracts/runtime_inference.json",
+      "sha256": "4a3fb12f2793b019e95776d82bdb6c6ebb1e5775b7df35776de3627050edd4c9"
+    },
+    "xgboost_feature_order_contract": {
+      "path": "contracts/xgboost_feature_order.json",
+      "sha256": "625b0ef3291bf90ec1242175c4fc2475e9d42f41c710aeba795dbb551eb1244e"
+    },
+    "xgboost_category_mapping": {
+      "path": "contracts/xgboost_category_mapping.json",
+      "sha256": "e22088c610b9e0119b4a131563b72d78b377bff49a9b9cad72e4b420dab5f412"
+    },
+    "feature_units_and_timezone": {
+      "path": "contracts/feature_units_and_timezone.json",
+      "sha256": "11abec4a6905726ec957dc9c6421f601a050c024b1fc433d9b02f28a0044a226"
+    },
+    "scaler_provenance": {
+      "path": "contracts/scaler_provenance.json",
+      "sha256": "bd1c6e885e82ceee64faefbd85b4f8d011bfba085612f29237f24dc896af275f"
+    },
+    "runtime_versions": {
+      "path": "contracts/runtime_versions.json",
+      "sha256": "8005c0b04de71ed3c85600b738df3e6e73e1e230b0eae5ef8523cf3eb7ec1f0d"
+    },
+    "golden_sequence": {
+      "path": "golden/patchtst_golden_example.npz",
+      "sha256": "08029cc5a6114d677bb6246022437ce0c0dc73b3ebca40fa68d2320b572faa79"
+    },
+    "golden_raw_history": {
+      "path": "golden/patchtst_raw_336h_example.parquet",
+      "sha256": "88b8eed4b661e6b69cf1a1772f41b624270525cca3b6c2ba104b7f10d5f5a553"
+    },
+    "golden_preprocessing_case": {
+      "path": "golden/raw_preprocessing_case.json",
+      "sha256": "30e250e62f09ed4111a9f1f78b2622cc3eb8d0e839eed93ae51168a9d77c1ce6"
+    }
+  }
+}

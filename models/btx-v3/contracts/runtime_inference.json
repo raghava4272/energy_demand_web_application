@@ -1,0 +1,14 @@
+{
+  "minimum_meter_history_hours": 336,
+  "model_context_hours": 168,
+  "reason_for_336_hours": "A complete 168-hour model window whose lag-168 channel contains genuine observations requires the preceding 168 hours as well.",
+  "required_live_alignment": "Every history row must represent one continuous hourly timestamp for the same building. Weather and calendar values must refer to that timestamp.",
+  "patchtst_output": "one scalar log1p(kWh/sqm) prediction",
+  "fusion_then_inverse": true,
+  "recursive_30_day_steps": 720,
+  "recursive_lags_hours": [
+    1,
+    24,
+    168
+  ]
+}

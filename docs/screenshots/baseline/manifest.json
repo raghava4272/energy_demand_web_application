@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-08-25",
+  "purpose": "Visual reference for preserving the existing EnergyAI UI during implementation.",
+  "capture": {
+    "url": "http://127.0.0.1:5173/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "location": {
+      "name": "London",
+      "latitude": 51.5074,
+      "longitude": -0.1278
+    },
+    "building": {
+      "primary_type": "Office",
+      "sub_type": "Administrative",
+      "floor_area_m2": 4500,
+      "floors": 6,
+      "year_built": 1990,
+      "tariff_per_kwh": 0.23,
+      "currency": "$"
+    },
+    "meter_readings_kwh": {
+      "lag_1_hour": 135,
+      "lag_24_hours": 138,
+      "lag_168_hours": 132
+    },
+    "notes": [
+      "Screenshots use the in-app browser's native viewport; no viewport override was applied.",
+      "Map tiles, weather values, forecast timestamps, and other third-party/live data can vary in a future capture.",
+      "The backend-error reference was captured by intentionally stopping the local backend before retrying Solar calculation.",
+      "These files freeze the current presentation only; they do not assert that the displayed forecast values are model-backed."
+    ]
+  },
+  "screenshots": [
+    {
+      "file": "01-initial.jpg",
+      "state": "Initial location-selection screen",
+      "width": 1280,
+      "height": 720,
+      "sha256": "e369aeb9756fedacf71fe3cd5738c1f133e19b3ba5489547cd5a972dd88d0eff"
+    },
+    {
+      "file": "02-location-and-completed-hour-form.jpg",
+      "state": "London selected and next-hour form opened",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c5357bbed3c1a9b92f0de6ed4166151e973d3af31eb45f779f0864cb9bba1747"
+    },
+    {
+      "file": "03-completed-next-hour-form.jpg",
+      "state": "Completed building and meter inputs",
+      "width": 1280,
+      "height": 720,
+      "sha256": "db6ff74d4c520b26377bb57b35ef48c54d70b59b300c556f2418a6f860e34d89"
+    },
+    {
+      "file": "04-next-hour-loading.jpg",
+      "state": "Next-hour forecast loading",
+      "width": 1280,
+      "height": 720,
+      "sha256": "e55164970cea6a5d7704aeb5210b5914cac9d8786ea4f067464c18f0b53f9624"
+    },
+    {
+      "file": "05-next-hour-results.jpg",
+      "state": "Next-hour forecast result drawer",
+      "width": 1280,
+      "height": 720,
+      "sha256": "667c1266cf94c8a200d8f7fab8b2f083813076923f61545c09a92df3c5deee38"
+    },
+    {
+      "file": "06-next-month-loading.jpg",
+      "state": "Thirty-day forecast loading",
+      "width": 1280,
+      "height": 720,
+      "sha256": "633f963b0536a8dd030ff68d3d89f5f67d50f660020f9e2c8b2d11d866e1968a"
+    },
+    {
+      "file": "07-next-month-results.jpg",
+      "state": "Thirty-day forecast result drawer",
+      "width": 1280,
+      "height": 720,
+      "sha256": "d2d4bd2e94759a7a828870235d36589b10cdddce827833f2234f9e1b3c0a3e82"
+    },
+    {
+      "file": "08-solar-loading.jpg",
+      "state": "Solar calculation loading",
+      "width": 1280,
+      "height": 720,
+      "sha256": "319e861f349e0cfb93dea547c0e28804b967d0cc3d66ec0d7c0de3417c406258"
+    },
+    {
+      "file": "09-solar-results.jpg",
+      "state": "Solar calculation results",
+      "width": 1280,
+      "height": 720,
+      "sha256": "9d979a634bd8f7a50e15683326aeb12138fd11c8cc88e7635f6fefdbbedb57e1"
+    },
+    {
+      "file": "10-backend-error.jpg",
+      "state": "Solar backend-unavailable error",
+      "width": 1280,
+      "height": 720,
+      "sha256": "fea5ab7c632fbd77768d6ed4301db6f62c3e7383cc831fcfdcefd99a7ba1dc28"
+    }
+  ]
+}

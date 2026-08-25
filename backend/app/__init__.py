@@ -1,0 +1,2 @@
+"""EnergyAI backend application package."""
+

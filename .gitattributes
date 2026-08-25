@@ -1,0 +1,5 @@
+# Keep binary model artifacts out of text diffs. Git LFS can be enabled later on
+# a machine where it is installed, without making this checkout unusable today.
+*.pt binary
+*.pkl binary
+*.keras binary

@@ -1,0 +1,26 @@
+{
+  "raw_file": "golden_test/patchtst_raw_336h_example.parquet",
+  "expected_file": "golden_test/patchtst_golden_example.npz",
+  "raw_rows": 336,
+  "target_endpoint_index": 336,
+  "sequence_rows": [
+    168,
+    335
+  ],
+  "sequence_shape": [
+    1,
+    168,
+    30
+  ],
+  "building_token_shape": [
+    1,
+    5
+  ],
+  "instructions": [
+    "sort the raw rows by timestamp",
+    "apply the packaged 27-input scaler to SCALE_COLS",
+    "construct lag1, lag24 and lag168 from standardized consumption",
+    "select transformed rows 168 through 335",
+    "compare the result with sequence in patchtst_golden_example.npz"
+  ]
+}

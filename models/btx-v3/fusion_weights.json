@@ -1,0 +1,24 @@
+{
+  "method": "size-stratified Bayesian inverse-variance fusion",
+  "fusion_scale": "log1p(kWh/sqm)",
+  "size_variable": "sqm",
+  "threshold_sqm": 19044.9,
+  "threshold_source": "90th percentile of validation floor-area distribution",
+  "weights": {
+    "global": {
+      "xgboost": 0.4794,
+      "patchtst": 0.5206
+    },
+    "top_10_percent_largest": {
+      "condition": "sqm > 19044.9",
+      "xgboost": 0.1826,
+      "patchtst": 0.8174
+    },
+    "remaining_90_percent": {
+      "condition": "sqm <= 19044.9",
+      "xgboost": 0.4941,
+      "patchtst": 0.5059
+    }
+  },
+  "formula": "fused_log = xgboost_weight*xgboost_log + patchtst_weight*patchtst_log"
+}

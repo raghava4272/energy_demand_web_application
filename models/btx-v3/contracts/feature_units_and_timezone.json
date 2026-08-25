@@ -1,0 +1,34 @@
+{
+  "source_dataset": "Building Data Genome Project 2 (BDG-2)",
+  "source_documentation": "https://www.nature.com/articles/s41597-020-00712-x",
+  "timestamp": {
+    "unit": "local civil time",
+    "training_rule": "BDG-2 timestamps are local to each site. Calendar features were derived directly from the stored local timestamp without converting the timestamp to UTC.",
+    "runtime_rule": "Convert API timestamps into the building/site local timezone before deriving hour, dayofweek, month, weekend and cyclical channels."
+  },
+  "weather_units": {
+    "airTemperature": "degrees Celsius",
+    "cloudCoverage": "oktas, normally 0 to 8",
+    "dewTemperature": "degrees Celsius",
+    "precipDepth1HR": "millimetres accumulated during the previous hour",
+    "seaLvlPressure": "mbar or hPa",
+    "windDirection": "degrees clockwise from true north",
+    "windSpeed": "metres per second"
+  },
+  "building_and_meter_units": {
+    "electricity_consumption": "kWh summed over the hour",
+    "sqm": "square metres",
+    "numberoffloors": "count",
+    "yearbuilt": "calendar year"
+  },
+  "open_meteo_runtime_mapping": {
+    "temperature_2m": "airTemperature; request or retain degrees Celsius",
+    "dew_point_2m": "dewTemperature; degrees Celsius",
+    "precipitation": "precipDepth1HR; millimetres",
+    "pressure_msl": "seaLvlPressure; hPa",
+    "wind_direction_10m": "windDirection; degrees",
+    "wind_speed_10m": "windSpeed; request wind_speed_unit=ms or convert km/h by dividing by 3.6",
+    "cloud_cover": "Open-Meteo percent must be converted to BDG-2 oktas using cloudCoverage = clip(cloud_cover_percent, 0, 100) * 8 / 100",
+    "timezone": "Request the building/site local timezone and derive all calendar features after timezone conversion."
+  }
+}

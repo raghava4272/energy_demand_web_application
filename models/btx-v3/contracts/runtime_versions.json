@@ -1,0 +1,11 @@
+{
+  "python": "3.12.13",
+  "numpy": "2.4.6",
+  "pandas": "2.3.3",
+  "pyarrow": "24.0.0",
+  "joblib": "1.5.3",
+  "scikit_learn_runtime": "1.6.1",
+  "scikit_learn_required_for_scaler": "1.6.1",
+  "torch": "2.10.0+cpu",
+  "xgboost": "3.2.0"
+}

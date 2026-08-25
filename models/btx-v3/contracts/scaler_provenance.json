@@ -1,0 +1,18 @@
+{
+  "source_path_in_kaggle": "/kaggle/input/datasets/rahulvigneshkomineni/scaler-model-b-v3/scaler_v3.pkl",
+  "source_sha256": "d85ec8ee5e9914fbafa012f80fd25e7bc7b7c5237c64c1cd9bc14ec006f18e21",
+  "packaged_path": "preprocessing/scaler_v3_27_inputs.pkl",
+  "packaged_sha256": "d85ec8ee5e9914fbafa012f80fd25e7bc7b7c5237c64c1cd9bc14ec006f18e21",
+  "n_features_in": 27,
+  "reconstructed_from_training_parquet": false,
+  "used_for_package_held_out_validation": true,
+  "held_out_validation": {
+    "sample_count": 36288,
+    "r2_log": 0.9358760714530945,
+    "rmse_log": 0.00678194840564915,
+    "mae_log": 0.00220905477181077
+  },
+  "validation_interpretation": "This exact 27-input scaler reproduced the reported PatchTST v3 held-out R2_log of approximately 0.936.",
+  "serialized_with_scikit_learn": "1.6.1",
+  "tested_in_current_kaggle_runtime": "1.6.1"
+}

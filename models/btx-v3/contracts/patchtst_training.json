@@ -1,0 +1,136 @@
+{
+  "model": "PatchTST v3",
+  "target": "log1p(next_hour_kWh_per_sqm)",
+  "inverse_target": "kWh = max(0, expm1(predicted_log_target) * sqm)",
+  "lookback_hours": 168,
+  "forecast_horizon_hours": 1,
+  "patch_length_hours": 24,
+  "patch_stride_hours": 12,
+  "number_of_patches": 13,
+  "sequence_shape": [
+    168,
+    30
+  ],
+  "scaled_input_columns": [
+    "airTemperature",
+    "cloudCoverage",
+    "dewTemperature",
+    "precipDepth1HR",
+    "seaLvlPressure",
+    "windDirection",
+    "windSpeed",
+    "sqm",
+    "numberoffloors",
+    "yearbuilt",
+    "log_sqm",
+    "building_age",
+    "sqm_per_floor",
+    "hour_sin",
+    "hour_cos",
+    "dayofweek_sin",
+    "dayofweek_cos",
+    "month_sin",
+    "month_cos",
+    "is_weekend",
+    "is_business_hour",
+    "temp_diff",
+    "cooling_degree",
+    "heating_degree",
+    "is_raining",
+    "high_cloud",
+    "electricity_consumption"
+  ],
+  "scaled_input_count": 27,
+  "lag_construction": {
+    "source": "standardized electricity_consumption",
+    "lags_hours": [
+      1,
+      24,
+      168
+    ],
+    "operation_order": [
+      "standardize the 27 SCALE_COLS",
+      "shift standardized electricity_consumption by 1, 24 and 168 hours",
+      "append the three lag channels"
+    ]
+  },
+  "sequence_channel_order": [
+    "airTemperature",
+    "cloudCoverage",
+    "dewTemperature",
+    "precipDepth1HR",
+    "seaLvlPressure",
+    "windDirection",
+    "windSpeed",
+    "sqm",
+    "numberoffloors",
+    "yearbuilt",
+    "log_sqm",
+    "building_age",
+    "sqm_per_floor",
+    "hour_sin",
+    "hour_cos",
+    "dayofweek_sin",
+    "dayofweek_cos",
+    "month_sin",
+    "month_cos",
+    "is_weekend",
+    "is_business_hour",
+    "temp_diff",
+    "cooling_degree",
+    "heating_degree",
+    "is_raining",
+    "high_cloud",
+    "electricity_consumption",
+    "cons_lag1",
+    "cons_lag24",
+    "cons_lag168"
+  ],
+  "sequence_channel_count": 30,
+  "building_token_columns": [
+    "sqm",
+    "log_sqm",
+    "yearbuilt",
+    "building_age",
+    "sqm_per_floor"
+  ],
+  "building_token_source": "the same standardized values used in the sequence input",
+  "architecture": {
+    "d_model": 256,
+    "attention_heads": 8,
+    "encoder_layers": 4,
+    "feedforward_dimension": 512,
+    "dropout": 0.1,
+    "normalization": "pre-normalization",
+    "mlp_head": [
+      3584,
+      512,
+      128,
+      1
+    ]
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate_max": 0.0003,
+    "learning_rate_min": 1e-06,
+    "schedule": "cosine annealing",
+    "epochs": 50,
+    "batch_size": 1024,
+    "windows_per_epoch": 200000,
+    "maximum_windows_per_building": 120,
+    "sampling": "stratified across the 24 target hours"
+  },
+  "scaler": {
+    "packaged_file": "preprocessing/scaler_v3_27_inputs.pkl",
+    "n_features_in": 27,
+    "reconstructed_from_complete_training_parquet": false,
+    "excluded_supplied_scaler_inputs": 30,
+    "provenance_file": "config/scaler_provenance.json"
+  },
+  "held_out_validation": {
+    "sample_count": 36288,
+    "r2_log": 0.9358760714530945,
+    "rmse_log": 0.00678194840564915,
+    "mae_log": 0.00220905477181077
+  }
+}
